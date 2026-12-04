@@ -185,27 +185,38 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   Widget _spread(StoryPage page) {
     return Row(children: [
       Expanded(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: HighlightedText(
-                  text: page.text,
-                  targetLetter: widget.story.highlightLetter,
-                  style: const TextStyle(fontFamily: 'PatrickHand', fontSize: 21, height: 1.45, color: AppColors.marronTexto),
-                ),
-              ),
+        child: Container(
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage('assets/images/text_background.jpg'),
+              fit: BoxFit.cover,
             ),
-            const SizedBox(height: 8),
-            Row(children: [
-              Text('Página ${_pageIndex + 1}', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
-              if (_narratorName != null) ...[
-                const SizedBox(width: 8),
-                Text('Voz: $_narratorName', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
-              ],
-            ]),
-          ]),
+          ),
+          child: Container(
+            color: AppColors.papel.withOpacity(0.45),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: HighlightedText(
+                      text: page.text,
+                      targetLetter: widget.story.highlightLetter,
+                      style: const TextStyle(fontFamily: 'BodoniModa', fontWeight: FontWeight.w800, fontSize: 20, height: 1.45, color: AppColors.marronTexto),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Text('Página ${_pageIndex + 1}', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
+                  if (_narratorName != null) ...[
+                    const SizedBox(width: 8),
+                    Text('Voz: $_narratorName', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
+                  ],
+                ]),
+              ]),
+            ),
+          ),
         ),
       ),
       Container(width: 2, color: AppColors.marronSuave.withOpacity(0.25)),
