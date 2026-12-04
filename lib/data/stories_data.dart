@@ -5,6 +5,28 @@ import '../models/story.dart';
 // las ilustraciones definitivas estilo acuarela en una etapa posterior.
 List<Story> get initialStories => [
   Story(
+    id: 'ardilla-semilla-magica',
+    title: 'La pequeña ardilla y la semilla mágica',
+    description: 'Ana la ardilla y Tomás el conejito aprenden que las cosas buenas necesitan paciencia, cuidados y cariño para crecer. Letra A en naranja.',
+    category: 'Valores',
+    ageMin: 3, ageMax: 7, durationMinutes: 8,
+    colorSeed: ColorSeed.conejo,
+    highlightLetter: 'A',
+    coverAssetPath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/cover.jpg',
+    pages: const [
+      StoryPage(text: 'Había una vez una pequeña ardilla llamada Ana, que vivía en un árbol muy alto.\nAna era curiosa y le encantaba explorar el bosque.\nUna mañana, mientras jugaba entre las hojas, encontró algo muy pequeño junto a una flor.', illustrationKey: 'bosque', sceneEmoji: '🐿️', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page1.jpg'),
+      StoryPage(text: '—¡Qué cosita tan bonita! —dijo Ana.\nEra una semilla redonda y brillante.\nAna la tomó con sus patitas y pensó:\n—¡Voy a guardarla! Quizás algún día se convierta en algo maravilloso.', illustrationKey: 'bosque', sceneEmoji: '🌰', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page2.jpg'),
+      StoryPage(text: 'Ana corrió a buscar a su amigo Tomás, un pequeño conejo blanco.\n—¡Mira lo que encontré! ¿Qué crees que sea?\nTomás sonrió.\n—¡Es una semilla! Podemos plantarla y verla crecer.', illustrationKey: 'bosque', sceneEmoji: '🐰', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page3.jpg'),
+      StoryPage(text: 'Los dos amigos buscaron un lugar bonito.\nHicieron un pequeño agujero en la tierra, colocaron la semilla y la cubrieron con cuidado.\nDespués, Tomás trajo agua y Ana la regó.\n—¡Ahora solo debemos esperar! —dijo Tomás.', illustrationKey: 'bosque', sceneEmoji: '🌱', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page4.jpg'),
+      StoryPage(text: 'Al día siguiente, Ana corrió a mirar la tierra.\nPero no había nada.\n—¿Por qué no ha crecido? —preguntó triste.\nTomás le respondió:\n—Las cosas importantes necesitan tiempo, Ana.', illustrationKey: 'bosque', sceneEmoji: '😢', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page5.jpg'),
+      StoryPage(text: 'Pasaron varios días.\nCada mañana, Ana llevaba agua y Tomás quitaba las pequeñas hierbas que crecían alrededor.\nAunque todavía no veían nada, nunca dejaron de cuidar su semilla.', illustrationKey: 'bosque', sceneEmoji: '💧', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page6.jpg'),
+      StoryPage(text: 'Una mañana, Ana vio algo verde asomándose entre la tierra.\n—¡Tomás! ¡Ven rápido!\n¡Era un pequeño brote!\nLos dos amigos saltaron de alegría.\n—¡Nuestra semilla está creciendo! —gritaron.', illustrationKey: 'bosque', sceneEmoji: '🌿', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page7.jpg'),
+      StoryPage(text: 'Con el paso de los días, el brote creció y creció.\nPrimero aparecieron hojas, después ramas y finalmente una hermosa flor de muchos colores.\nAna no podía creerlo.\n¡Su pequeña semilla se había convertido en algo precioso!', illustrationKey: 'bosque', sceneEmoji: '🌸', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page8.jpg'),
+      StoryPage(text: 'Pronto llegaron mariposas, abejitas y pequeños pájaros.\nTodos encontraron un lugar cerca de la flor.\nAna comprendió que su semilla no solo le había dado alegría a ella, sino también a muchos amigos.', illustrationKey: 'bosque', sceneEmoji: '🦋', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page9.jpg'),
+      StoryPage(text: 'Desde aquel día, Ana y Tomás plantaron muchas semillas más.\nY cada vez que alguien les preguntaba cómo conseguían hacer crecer cosas tan bonitas, respondían:\n—Con paciencia, cariño y un poquito de agua.\nPorque habían aprendido que hasta las cosas más pequeñas pueden convertirse en algo maravilloso.\nFIN 🌷', illustrationKey: 'bosque', sceneEmoji: '🎉', assetImagePath: 'assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/page10.jpg'),
+    ],
+  ),
+  Story(
     id: 'conejito',
     title: 'El conejito que no quería compartir',
     description: 'Un conejito aprende que compartir hace la amistad más dulce.',
