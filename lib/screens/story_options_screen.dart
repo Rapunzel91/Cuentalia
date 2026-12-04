@@ -49,7 +49,7 @@ class _StoryOptionsScreenState extends State<StoryOptionsScreen> {
       body: Container(
         decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.crema, AppColors.rosa])),
         child: ListView(padding: const EdgeInsets.all(20), children: [
-          if (widget.story.coverAssetPath != null) ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.asset(widget.story.coverAssetPath!, height: 220, fit: BoxFit.cover, width: double.infinity)),
+          if (widget.story.coverAssetPath != null) ClipRRect(borderRadius: BorderRadius.circular(20), child: Container(color: AppColors.papel, child: Image.asset(widget.story.coverAssetPath!, height: 220, fit: BoxFit.contain, width: double.infinity))),
           const SizedBox(height: 16),
           Text(widget.story.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.marronTexto)),
           const SizedBox(height: 6),
