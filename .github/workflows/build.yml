@@ -19,7 +19,7 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze
       - name: Test
         run: flutter test
       - name: Build debug APK
@@ -29,6 +29,16 @@ jobs:
         with:
           name: cuentalia-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+      - name: Build split debug APKs (ligeros, por arquitectura)
+        run: flutter build apk --debug --split-per-abi
+      - name: Upload split APKs ligeros
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuentalia-debug-apk-ligero
+          path: |
+            build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-debug.apk
+            build/app/outputs/flutter-apk/app-x86_64-debug.apk
       - name: Build release AAB
         run: flutter build appbundle --release
       - name: Upload AAB
