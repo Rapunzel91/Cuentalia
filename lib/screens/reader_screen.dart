@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +21,7 @@ class ReaderScreen extends StatefulWidget {
   State<ReaderScreen> createState() => _ReaderScreenState();
 }
 
-class _ReaderScreenState extends State<ReaderScreen> {
+class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderStateMixin {
   late int _pageIndex;
   final _service = NarrationService();
   final _library = LibraryService();
@@ -33,11 +34,30 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _autoAdvance = true;
   String? _currentPath;
   String? _narratorName;
+  double _musicVolume = 0.35;
+
+  // Animación de pasar hoja
+  late final AnimationController _flip;
+  bool _isFlipping = false;
+  int _fromPage = 0;
+  int _toPage = 0;
+  int _direction = 1; // 1 adelante, -1 atrás
 
   @override
   void initState() {
     super.initState();
     _pageIndex = widget.initialPage.clamp(0, widget.story.pages.length - 1);
+    _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+    _flip.addStatusListener((s) {
+      if (s == AnimationStatus.completed && mounted) {
+        setState(() {
+          _pageIndex = _toPage;
+          _isFlipping = false;
+        });
+        _library.saveProgress(widget.story.id, _pageIndex);
+        _loadNarrationForCurrentPage();
+      }
+    });
     SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _player.onPlayerComplete.listen((_) {
@@ -45,8 +65,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
       if (_autoAdvance) _next();
     });
     _library.saveProgress(widget.story.id, _pageIndex);
+    _loadVolume();
     _startMusic();
     if (!widget.soloMode) _loadNarrationForCurrentPage();
+  }
+
+  Future<void> _loadVolume() async {
+    final v = await _soundSettings.getMusicVolume();
+    if (mounted) setState(() => _musicVolume = v);
   }
 
   Future<void> _startMusic() async {
@@ -54,11 +80,37 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (enabled) await _music.playLoop(_music.musicForStory(widget.story.id));
   }
 
+  Future<void> _showVolumeDialog() async {
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Volumen de la música'),
+        content: StatefulBuilder(
+          builder: (ctx, setLocal) => Column(mainAxisSize: MainAxisSize.min, children: [
+            Slider(
+              value: _musicVolume,
+              min: 0, max: 1, divisions: 20,
+              label: '${(_musicVolume * 100).round()}%',
+              onChanged: (v) async {
+                setLocal(() => _musicVolume = v);
+                setState(() => _musicVolume = v);
+                await _music.setVolume(v);
+              },
+            ),
+            const Text('Cuando suena la voz grabada, la música baja sola para que se escuche clara.', style: TextStyle(fontSize: 13, color: AppColors.marronSuave)),
+          ]),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Listo'))],
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    _flip.dispose();
     _player.dispose();
     _ambient.dispose();
-    _music.dispose();
+    _music.playLoop('music/menu.wav');
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
@@ -68,14 +120,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
   int get _currentPage => _pageIndex + 1;
 
   Future<void> _loadNarrationForCurrentPage() async {
-    if (widget.soloMode) return;
+    if (widget.soloMode) { await _music.setDucked(false); return; }
     await _player.stop();
     final path = await _service.getRecordingPath(widget.story.id, _pageIndex, narratorId: widget.selectedNarratorId);
     final name = path != null ? await _service.getNarratorName(widget.story.id, _pageIndex, narratorId: widget.selectedNarratorId) : null;
     if (mounted) setState(() { _currentPath = path; _narratorName = name; _isPlaying = false; });
     if (path != null) {
+      await _music.setDucked(true);
       await _player.play(DeviceFileSource(path));
       if (mounted) setState(() => _isPlaying = true);
+    } else {
+      await _music.setDucked(false);
     }
   }
 
@@ -83,9 +138,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (_currentPath == null) return;
     if (_isPlaying) {
       await _player.pause();
+      await _music.setDucked(false);
       setState(() => _isPlaying = false);
     } else {
       final state = _player.state;
+      await _music.setDucked(true);
       if (state == PlayerState.paused) {
         await _player.resume();
       } else {
@@ -98,24 +155,100 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Future<void> _repeat() async {
     if (_currentPath == null) return;
     await _player.stop();
+    await _music.setDucked(true);
     await _player.play(DeviceFileSource(_currentPath!));
     setState(() => _isPlaying = true);
   }
 
   void _next() {
+    if (_isFlipping) return;
     if (_pageIndex + 1 < widget.story.pages.length) {
-      setState(() => _pageIndex += 1);
-      _library.saveProgress(widget.story.id, _pageIndex);
-      _loadNarrationForCurrentPage();
+      _fromPage = _pageIndex;
+      _toPage = _pageIndex + 1;
+      _direction = 1;
+      setState(() => _isFlipping = true);
+      _flip.forward(from: 0);
     }
   }
 
   void _prev() {
+    if (_isFlipping) return;
     if (_pageIndex > 0) {
-      setState(() => _pageIndex -= 1);
-      _library.saveProgress(widget.story.id, _pageIndex);
-      _loadNarrationForCurrentPage();
+      _fromPage = _pageIndex;
+      _toPage = _pageIndex - 1;
+      _direction = -1;
+      setState(() => _isFlipping = true);
+      _flip.forward(from: 0);
     }
+  }
+
+  Widget _spread(StoryPage page) {
+    return Row(children: [
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: HighlightedText(
+                  text: page.text,
+                  targetLetter: widget.story.highlightLetter,
+                  style: const TextStyle(fontFamily: 'PatrickHand', fontSize: 21, height: 1.45, color: AppColors.marronTexto),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(children: [
+              Text('Página ${_pageIndex + 1}', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
+              if (_narratorName != null) ...[
+                const SizedBox(width: 8),
+                Text('Voz: $_narratorName', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
+              ],
+            ]),
+          ]),
+        ),
+      ),
+      Container(width: 2, color: AppColors.marronSuave.withOpacity(0.25)),
+      Expanded(
+        child: ClipRRect(
+          borderRadius: const BorderRadius.horizontal(right: Radius.circular(20)),
+          child: StoryIllustration(story: widget.story, page: page),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _buildFlip() {
+    return AnimatedBuilder(
+      animation: _flip,
+      builder: (context, _) {
+        final t = _flip.value;
+        final StoryPage page;
+        final double angle;
+        if (t < 0.5) {
+          page = widget.story.pages[_fromPage];
+          angle = _direction * (t * 2) * (math.pi / 2);
+        } else {
+          page = widget.story.pages[_toPage];
+          angle = _direction * (1 - (t - 0.5) * 2) * (math.pi / 2);
+        }
+        final matrix = Matrix4.identity()
+          ..setEntry(3, 2, 0.001)
+          ..rotateY(angle);
+        final shadowOpacity = 0.18 * math.sin(math.pi * t);
+        return Stack(fit: StackFit.expand, children: [
+          Transform(
+            alignment: Alignment.center,
+            transform: matrix,
+            child: Container(
+              decoration: BoxDecoration(color: AppColors.papel, borderRadius: BorderRadius.circular(20)),
+              child: _spread(page),
+            ),
+          ),
+          if (shadowOpacity > 0) Container(color: Colors.black.withOpacity(shadowOpacity)),
+        ]);
+      },
+    );
   }
 
   @override
@@ -145,41 +278,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     if (v < -200) { _next(); } else if (v > 200) { _prev(); }
                   },
                   child: Container(
-                  decoration: BoxDecoration(color: AppColors.papel, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))]),
-                  child: Row(children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Expanded(
-                            child: SingleChildScrollView(
-                              child: HighlightedText(
-                                text: page.text,
-                                targetLetter: widget.story.highlightLetter,
-                                style: const TextStyle(fontFamily: 'PatrickHand', fontSize: 21, height: 1.45, color: AppColors.marronTexto),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(children: [
-                            Text('Página ${_pageIndex + 1}', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
-                            if (_narratorName != null) ...[
-                              const SizedBox(width: 8),
-                              Text('Voz: $_narratorName', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
-                            ],
-                          ]),
-                        ]),
-                      ),
-                    ),
-                    Container(width: 2, color: AppColors.marronSuave.withOpacity(0.25)),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: StoryIllustration(story: widget.story, page: page),
-                      ),
-                    ),
-                  ]),
-                ),
+                    decoration: BoxDecoration(color: AppColors.papel, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))]),
+                    child: _isFlipping ? _buildFlip() : _spread(page),
+                  ),
                 ),
               ),
             ),
@@ -189,6 +290,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 IconButton(iconSize: 36, icon: const Icon(Icons.arrow_back_ios, color: AppColors.marronTexto), tooltip: 'Página anterior', onPressed: _pageIndex > 0 ? _prev : null),
                 IconButton(iconSize: 36, icon: Icon(_isPlaying ? Icons.pause_circle : Icons.play_circle, color: AppColors.marronTexto), tooltip: _isPlaying ? 'Pausar narración' : 'Reproducir narración', onPressed: _currentPath != null ? _togglePlay : null),
                 IconButton(iconSize: 32, icon: const Icon(Icons.replay, color: AppColors.marronTexto), tooltip: 'Repetir narración', onPressed: _currentPath != null ? _repeat : null),
+                IconButton(iconSize: 28, icon: const Icon(Icons.volume_up, color: AppColors.marronTexto), tooltip: 'Volumen de la música', onPressed: _showVolumeDialog),
                 Expanded(
                   child: Column(children: [
                     ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: AppColors.amarilloMantequilla, valueColor: const AlwaysStoppedAnimation(AppColors.dorado))),
