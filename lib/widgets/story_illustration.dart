@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/story.dart';
 import '../theme/app_theme.dart';
 
-// Ilustración completa, sin recortes: la imagen se muestra entera
-// (BoxFit.contain) sobre fondo color papel. Sin animaciones por ahora.
+// Ilustración a página completa: ocupa toda la hoja derecha del libro
+// (BoxFit.cover, sin márgenes), como en un libro impreso.
 class StoryIllustration extends StatelessWidget {
   final Story story;
   final StoryPage page;
@@ -24,34 +24,21 @@ class StoryIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (page.assetImagePath != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          color: AppColors.papel,
-          child: Image.asset(
-            page.assetImagePath!,
-            height: height,
-            fit: BoxFit.contain,
-            width: double.infinity,
-            errorBuilder: (context, error, stack) => const Center(child: Text('🌳', style: TextStyle(fontSize: 72))),
-          ),
-        ),
+      return Image.asset(
+        page.assetImagePath!,
+        height: height,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        errorBuilder: (context, error, stack) => Center(child: Text('🌳', style: const TextStyle(fontSize: 72))),
       );
     }
     if (page.customImagePath != null && File(page.customImagePath!).existsSync()) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          color: AppColors.papel,
-          child: Image.file(File(page.customImagePath!), height: height, fit: BoxFit.contain, width: double.infinity),
-        ),
-      );
+      return Image.file(File(page.customImagePath!), height: height, fit: BoxFit.cover, width: double.infinity);
     }
     return Container(
       height: height,
       decoration: BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_bg(), AppColors.papel]),
-        borderRadius: BorderRadius.circular(16),
       ),
       child: Center(child: Text(page.sceneEmoji, style: const TextStyle(fontSize: 72))),
     );
