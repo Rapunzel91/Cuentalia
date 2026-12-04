@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 
-// Resaltado automático de letra objetivo - Etapa 7
-// Resalta A/a/Á/á cuando la letra objetivo es A, y así sucesivamente.
+// Resaltado automático de letra objetivo.
+// La letra objetivo (y sus variantes con acento) se pinta SOLO en color
+// naranja, sin fondo ni recuadro. Ninguna otra letra se resalta.
 class HighlightedText extends StatelessWidget {
   final String text;
   final String? targetLetter;
@@ -38,9 +38,8 @@ class HighlightedText extends StatelessWidget {
           spans.add(TextSpan(
             text: v,
             style: style.copyWith(
-              backgroundColor: AppColors.amarilloMantequilla,
+              color: const Color(0xFFE67E22), // naranja, sin fondo
               fontWeight: FontWeight.bold,
-              color: AppColors.marronTexto,
             ),
           ));
           i += v.length;
