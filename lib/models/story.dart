@@ -4,23 +4,26 @@ class StoryPage {
   final String illustrationKey;
   final String sceneEmoji;
   final String? customImagePath; // imagen importada por el adulto, Etapa 6
-  const StoryPage({required this.text, required this.illustrationKey, required this.sceneEmoji, this.customImagePath});
+  final String? assetImagePath; // ilustración incluida en la app (assets)
+  const StoryPage({required this.text, required this.illustrationKey, required this.sceneEmoji, this.customImagePath, this.assetImagePath});
 
-  StoryPage copyWith({String? text, String? illustrationKey, String? sceneEmoji, String? customImagePath}) {
+  StoryPage copyWith({String? text, String? illustrationKey, String? sceneEmoji, String? customImagePath, String? assetImagePath}) {
     return StoryPage(
       text: text ?? this.text,
       illustrationKey: illustrationKey ?? this.illustrationKey,
       sceneEmoji: sceneEmoji ?? this.sceneEmoji,
       customImagePath: customImagePath ?? this.customImagePath,
+      assetImagePath: assetImagePath ?? this.assetImagePath,
     );
   }
 
-  Map<String, dynamic> toJson() => {'text': text, 'illustrationKey': illustrationKey, 'sceneEmoji': sceneEmoji, 'customImagePath': customImagePath};
+  Map<String, dynamic> toJson() => {'text': text, 'illustrationKey': illustrationKey, 'sceneEmoji': sceneEmoji, 'customImagePath': customImagePath, 'assetImagePath': assetImagePath};
   factory StoryPage.fromJson(Map<String, dynamic> j) => StoryPage(
         text: j['text'] as String? ?? '',
         illustrationKey: j['illustrationKey'] as String? ?? 'bosque',
         sceneEmoji: j['sceneEmoji'] as String? ?? '🌳',
         customImagePath: j['customImagePath'] as String?,
+        assetImagePath: j['assetImagePath'] as String?,
       );
 }
 
@@ -36,6 +39,7 @@ class Story {
   final ColorSeed colorSeed;
   final String? highlightLetter;
   final bool isCustom;
+  final String? coverAssetPath;
   const Story({
     required this.id,
     required this.title,
@@ -48,6 +52,7 @@ class Story {
     required this.colorSeed,
     this.highlightLetter,
     this.isCustom = false,
+    this.coverAssetPath,
   });
   int get pageCount => pages.length;
 
@@ -55,7 +60,7 @@ class Story {
         'id': id, 'title': title, 'description': description, 'category': category,
         'ageMin': ageMin, 'ageMax': ageMax, 'durationMinutes': durationMinutes,
         'pages': pages.map((p) => p.toJson()).toList(),
-        'colorSeed': colorSeed.index, 'highlightLetter': highlightLetter, 'isCustom': isCustom,
+        'colorSeed': colorSeed.index, 'highlightLetter': highlightLetter, 'isCustom': isCustom, 'coverAssetPath': coverAssetPath,
       };
   factory Story.fromJson(Map<String, dynamic> j) => Story(
         id: j['id'] as String,
@@ -69,6 +74,7 @@ class Story {
         colorSeed: ColorSeed.values[j['colorSeed'] as int? ?? 0],
         highlightLetter: j['highlightLetter'] as String?,
         isCustom: j['isCustom'] as bool? ?? true,
+        coverAssetPath: j['coverAssetPath'] as String?,
       );
 }
 
