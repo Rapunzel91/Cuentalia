@@ -64,8 +64,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     super.dispose();
   }
 
-  int get _totalSpreads => (widget.story.pages.length / 2).ceil();
-  int get _currentSpread => (_pageIndex ~/ 2) + 1;
+  int get _totalPages => widget.story.pages.length;
+  int get _currentPage => _pageIndex + 1;
 
   Future<void> _loadNarrationForCurrentPage() async {
     if (widget.soloMode) return;
@@ -85,7 +85,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
       await _player.pause();
       setState(() => _isPlaying = false);
     } else {
-      // Si terminó, reproducir desde el inicio; si estaba pausado, reanudar
       final state = _player.state;
       if (state == PlayerState.paused) {
         await _player.resume();
@@ -104,11 +103,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   void _next() {
-    if (_pageIndex + 2 < widget.story.pages.length) {
-      setState(() => _pageIndex += 2);
-      _library.saveProgress(widget.story.id, _pageIndex);
-      _loadNarrationForCurrentPage();
-    } else if (_pageIndex + 1 < widget.story.pages.length) {
+    if (_pageIndex + 1 < widget.story.pages.length) {
       setState(() => _pageIndex += 1);
       _library.saveProgress(widget.story.id, _pageIndex);
       _loadNarrationForCurrentPage();
@@ -116,12 +111,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   void _prev() {
-    if (_pageIndex - 2 >= 0) {
-      setState(() => _pageIndex -= 2);
-      _library.saveProgress(widget.story.id, _pageIndex);
-      _loadNarrationForCurrentPage();
-    } else if (_pageIndex > 0) {
-      setState(() => _pageIndex = 0);
+    if (_pageIndex > 0) {
+      setState(() => _pageIndex -= 1);
       _library.saveProgress(widget.story.id, _pageIndex);
       _loadNarrationForCurrentPage();
     }
@@ -129,10 +120,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final leftPage = widget.story.pages[_pageIndex];
-    final hasRight = _pageIndex + 1 < widget.story.pages.length;
-    final rightPage = hasRight ? widget.story.pages[_pageIndex + 1] : null;
-    final progress = _currentSpread / _totalSpreads;
+    final page = widget.story.pages[_pageIndex];
+    final progress = _currentPage / _totalPages;
 
     return Scaffold(
       backgroundColor: AppColors.crema,
@@ -144,7 +133,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               child: Row(children: [
                 IconButton(icon: const Icon(Icons.close, color: AppColors.marronTexto), tooltip: 'Salir del cuento', onPressed: () => Navigator.of(context).pop()),
                 Expanded(child: Text(widget.story.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.marronTexto))),
-                Text('Pág. $_currentSpread de $_totalSpreads', style: const TextStyle(color: AppColors.marronSuave)),
+                Text('Pág. $_currentPage de $_totalPages', style: const TextStyle(color: AppColors.marronSuave)),
               ]),
             ),
             Expanded(
@@ -160,10 +149,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   child: Row(children: [
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(16),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          HighlightedText(text: leftPage.text, targetLetter: widget.story.highlightLetter, style: const TextStyle(fontSize: 20, height: 1.5, color: AppColors.marronTexto)),
-                          const Spacer(),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: HighlightedText(
+                                text: page.text,
+                                targetLetter: widget.story.highlightLetter,
+                                style: const TextStyle(fontFamily: 'PatrickHand', fontSize: 21, height: 1.45, color: AppColors.marronTexto),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
                           Row(children: [
                             Text('Página ${_pageIndex + 1}', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
                             if (_narratorName != null) ...[
@@ -178,7 +175,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.all(12),
-                        child: rightPage != null ? StoryIllustration(story: widget.story, page: rightPage) : const Center(child: Text('Fin del cuento', style: TextStyle(fontSize: 18, color: AppColors.marronSuave))),
+                        child: StoryIllustration(story: widget.story, page: page),
                       ),
                     ),
                   ]),
@@ -218,7 +215,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   const Text('Auto', style: TextStyle(fontSize: 12, color: AppColors.marronSuave)),
                   Switch(value: _autoAdvance, onChanged: (v) => setState(() => _autoAdvance = v)),
                 ]),
-                IconButton(iconSize: 36, icon: const Icon(Icons.arrow_forward_ios, color: AppColors.marronTexto), tooltip: 'Página siguiente', onPressed: hasRight ? _next : null),
+                IconButton(iconSize: 36, icon: const Icon(Icons.arrow_forward_ios, color: AppColors.marronTexto), tooltip: 'Página siguiente', onPressed: _pageIndex + 1 < widget.story.pages.length ? _next : null),
               ]),
             ),
           ],
