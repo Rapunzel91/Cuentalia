@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/story.dart';
 import '../theme/app_theme.dart';
+import 'animated_illustration.dart';
 
 // Ilustración con animación ambiental suave y lenta - Etapa 7
 class StoryIllustration extends StatefulWidget {
@@ -38,6 +39,21 @@ class _StoryIllustrationState extends State<StoryIllustration> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
+    if (widget.page.assetImagePath != null) {
+      if (widget.story.id == 'ardilla-semilla-magica') {
+        return AnimatedStoryIllustration(assetPath: widget.page.assetImagePath!, height: widget.height);
+      }
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Image.asset(
+          widget.page.assetImagePath!,
+          height: widget.height,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          errorBuilder: (context, error, stack) => const Center(child: Text('🌳', style: TextStyle(fontSize: 72))),
+        ),
+      );
+    }
     if (widget.page.customImagePath != null && File(widget.page.customImagePath!).existsSync()) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(16),
