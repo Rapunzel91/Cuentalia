@@ -67,7 +67,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 child: Container(
                   decoration: BoxDecoration(color: AppColors.papel, borderRadius: BorderRadius.circular(24), boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 12, offset: Offset(0, 6))]),
                   child: Column(children: [
-                    Expanded(child: ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(24)), child: s.coverAssetPath != null ? Image.asset(s.coverAssetPath!, fit: BoxFit.cover, width: double.infinity) : Container(color: AppColors.verdeMenta, child: const Center(child: Text('📖', style: TextStyle(fontSize: 64)))))),
+                    Expanded(child: ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(24)), child: s.coverAssetPath != null ? Container(color: AppColors.papel, child: Image.asset(s.coverAssetPath!, fit: BoxFit.contain, width: double.infinity)) : Container(color: AppColors.verdeMenta, child: const Center(child: Text('📖', style: TextStyle(fontSize: 64)))))),
                     Padding(padding: const EdgeInsets.all(16), child: Column(children: [
                       Text(s.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.marronTexto)),
                       const SizedBox(height: 6),
