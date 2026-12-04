@@ -22,6 +22,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
   final _player = AudioPlayer();
   late Story _story;
   int _pageIndex = 0;
+  List<Story> _stories = [];
   List<Narrator> _narrators = [];
   Narrator? _selectedNarrator;
   bool _isRecording = false;
@@ -36,6 +37,18 @@ class _RecordingScreenState extends State<RecordingScreen> {
   void initState() {
     super.initState();
     _story = widget.initialStory ?? initialStories.first;
+    // Lista sin duplicados por id: initialStories crea instancias nuevas
+    // en cada acceso, así que el dropdown debe usar el id (String) como
+    // valor, no el objeto Story (si no, Flutter lanza la pantalla roja
+    // de DropdownButton: "exactly one item with value").
+    final seen = <String>{};
+    _stories = [];
+    for (final s in initialStories) {
+      if (seen.add(s.id)) _stories.add(s);
+    }
+    if (widget.initialStory != null && seen.add(widget.initialStory!.id)) {
+      _stories.insert(0, widget.initialStory!);
+    }
     _loadNarrators();
   }
 
@@ -132,11 +145,16 @@ class _RecordingScreenState extends State<RecordingScreen> {
           const Text('Un adulto graba su voz real, página por página. Sin clonación de voz. Las grabaciones se guardan privadas en este dispositivo. Máximo 3 voces por cuento.',
               style: TextStyle(color: AppColors.marronSuave)),
           const SizedBox(height: 16),
-          DropdownButtonFormField<Story>(
-            value: _story,
+          DropdownButtonFormField<String>(
+            value: _story.id,
             decoration: const InputDecoration(labelText: 'Cuento', border: OutlineInputBorder()),
-            items: initialStories.map((s) => DropdownMenuItem(value: s, child: Text(s.title))).toList(),
-            onChanged: (v) { if (v != null) setState(() { _story = v; _pageIndex = 0; _hasTemp = false; }); },
+            items: _stories.map((s) => DropdownMenuItem(value: s.id, child: Text(s.title))).toList(),
+            onChanged: (v) {
+              if (v != null) {
+                final s = _stories.firstWhere((e) => e.id == v);
+                setState(() { _story = s; _pageIndex = 0; _hasTemp = false; });
+              }
+            },
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
@@ -153,11 +171,11 @@ class _RecordingScreenState extends State<RecordingScreen> {
               trailing: TextButton(onPressed: () async { await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NarratorsScreen())); _loadNarrators(); }, child: const Text('Crear')),
             ))
           else
-            DropdownButtonFormField<Narrator>(
-              value: _selectedNarrator,
+            DropdownButtonFormField<String>(
+              value: _selectedNarrator?.id,
               decoration: const InputDecoration(labelText: 'Narrador', border: OutlineInputBorder()),
-              items: _narrators.map((n) => DropdownMenuItem(value: n, child: Text(n.name))).toList(),
-              onChanged: (v) => setState(() => _selectedNarrator = v),
+              items: _narrators.map((n) => DropdownMenuItem(value: n.id, child: Text(n.name))).toList(),
+              onChanged: (v) => setState(() => _selectedNarrator = v == null ? null : _narrators.firstWhere((n) => n.id == v)),
             ),
           const SizedBox(height: 16),
           Card(
