@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/story.dart';
 import '../services/ambient_sound_service.dart';
 import '../services/library_service.dart';
+import '../services/music_service.dart';
 import '../services/narration_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/highlighted_text.dart';
@@ -12,7 +13,9 @@ import '../widgets/story_illustration.dart';
 class ReaderScreen extends StatefulWidget {
   final Story story;
   final int initialPage;
-  const ReaderScreen({super.key, required this.story, this.initialPage = 0});
+  final bool soloMode;
+  final String? selectedNarratorId;
+  const ReaderScreen({super.key, required this.story, this.initialPage = 0, this.soloMode = false, this.selectedNarratorId});
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
 }
@@ -22,6 +25,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   final _service = NarrationService();
   final _library = LibraryService();
   final _ambient = AmbientSoundService();
+  final _music = MusicService();
+  final _soundSettings = SoundSettingsService();
   String _ambientSound = 'off'; // off, birds, rain, wind
   final _player = AudioPlayer();
   bool _isPlaying = false;
@@ -40,13 +45,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
       if (_autoAdvance) _next();
     });
     _library.saveProgress(widget.story.id, _pageIndex);
-    _loadNarrationForCurrentPage();
+    _startMusic();
+    if (!widget.soloMode) _loadNarrationForCurrentPage();
+  }
+
+  Future<void> _startMusic() async {
+    final enabled = await _soundSettings.isSoundEnabled();
+    if (enabled) await _music.playLoop(_music.musicForStory(widget.story.id));
   }
 
   @override
   void dispose() {
     _player.dispose();
     _ambient.dispose();
+    _music.dispose();
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
@@ -56,9 +68,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
   int get _currentSpread => (_pageIndex ~/ 2) + 1;
 
   Future<void> _loadNarrationForCurrentPage() async {
+    if (widget.soloMode) return;
     await _player.stop();
-    final path = await _service.getRecordingPath(widget.story.id, _pageIndex);
-    final name = path != null ? await _service.getNarratorName(widget.story.id, _pageIndex) : null;
+    final path = await _service.getRecordingPath(widget.story.id, _pageIndex, narratorId: widget.selectedNarratorId);
+    final name = path != null ? await _service.getNarratorName(widget.story.id, _pageIndex, narratorId: widget.selectedNarratorId) : null;
     if (mounted) setState(() { _currentPath = path; _narratorName = name; _isPlaying = false; });
     if (path != null) {
       await _player.play(DeviceFileSource(path));
@@ -137,7 +150,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Container(
+                child: GestureDetector(
+                  onHorizontalDragEnd: (details) {
+                    final v = details.primaryVelocity ?? 0;
+                    if (v < -200) { _next(); } else if (v > 200) { _prev(); }
+                  },
+                  child: Container(
                   decoration: BoxDecoration(color: AppColors.papel, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))]),
                   child: Row(children: [
                     Expanded(
@@ -164,6 +182,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       ),
                     ),
                   ]),
+                ),
                 ),
               ),
             ),
