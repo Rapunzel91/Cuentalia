@@ -5,6 +5,6 @@ void main() {
   testWidgets('Cuentalia arranca y muestra el inicio', (WidgetTester tester) async {
     await tester.pumpWidget(const CuentaliaApp());
     expect(find.text('Cuentalia'), findsWidgets);
-    expect(find.text('Ir a la biblioteca'), findsOneWidget);
+    expect(find.text('¿Leemos un cuento?'), findsOneWidget);
   });
 }
