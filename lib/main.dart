@@ -1,7 +1,7 @@
 // Cuentalia - Punto de entrada
 // Etapas 2 y 3: identidad visual, navegación y libro abierto en horizontal.
 import 'package:flutter/material.dart';
-import 'screens/home_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -17,7 +17,7 @@ class CuentaliaApp extends StatelessWidget {
       title: 'Cuentalia',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const HomeScreen(),
+      home: const WelcomeScreen(),
     );
   }
 }
