@@ -83,6 +83,8 @@ flutter:
     - assets/sounds/birds.wav
     - assets/sounds/rain.wav
     - assets/sounds/wind.wav
+    - assets/illustrations/la_pequena_ardilla_y_la_semilla_magica/
+    - assets/music/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
