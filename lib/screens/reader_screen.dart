@@ -182,7 +182,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
     }
   }
 
-  Widget _spread(StoryPage page) {
+  Widget _spread(StoryPage page, int displayIndex) {
     return Row(children: [
       Expanded(
         child: Container(
@@ -208,7 +208,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
                 ),
                 const SizedBox(height: 8),
                 Row(children: [
-                  Text('Página ${_pageIndex + 1}', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
+                  Text('Página ${displayIndex + 1}', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
                   if (_narratorName != null) ...[
                     const SizedBox(width: 8),
                     Text('Voz: $_narratorName', style: const TextStyle(fontSize: 12, color: AppColors.marronSuave)),
@@ -233,30 +233,35 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
     return AnimatedBuilder(
       animation: _flip,
       builder: (context, _) {
-        final t = _flip.value;
-        final StoryPage page;
-        final double angle;
-        if (t < 0.5) {
-          page = widget.story.pages[_fromPage];
-          angle = _direction * (t * 2) * (math.pi / 2);
-        } else {
-          page = widget.story.pages[_toPage];
-          angle = _direction * (1 - (t - 0.5) * 2) * (math.pi / 2);
-        }
-        final matrix = Matrix4.identity()
-          ..setEntry(3, 2, 0.001)
-          ..rotateY(angle);
-        final shadowOpacity = 0.18 * math.sin(math.pi * t);
+        final t = Curves.easeInOut.transform(_flip.value);
+        final w = MediaQuery.of(context).size.width;
+        final outOffset = _direction * (-t * w);
+        final inOffset = _direction * ((1 - t) * w);
+        final shadowOpacity = 0.22 * math.sin(math.pi * t);
         return Stack(fit: StackFit.expand, children: [
-          Transform(
-            alignment: Alignment.center,
-            transform: matrix,
+          // Página entrante: entra desde el lado
+          Transform.translate(
+            offset: Offset(inOffset, 0),
             child: Container(
               decoration: BoxDecoration(color: AppColors.papel, borderRadius: BorderRadius.circular(20)),
-              child: _spread(page),
+              child: _spread(widget.story.pages[_toPage], _toPage),
             ),
           ),
-          if (shadowOpacity > 0) Container(color: Colors.black.withOpacity(shadowOpacity)),
+          // Página saliente: se desliza y gira levemente, como hoja pasando de lado
+          Transform.translate(
+            offset: Offset(outOffset, 0),
+            child: Transform.rotate(
+              angle: _direction * -0.05 * t,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.papel,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(shadowOpacity), blurRadius: 18, offset: const Offset(-6, 0))],
+                ),
+                child: _spread(widget.story.pages[_fromPage], _fromPage),
+              ),
+            ),
+          ),
         ]);
       },
     );
@@ -290,7 +295,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
                   },
                   child: Container(
                     decoration: BoxDecoration(color: AppColors.papel, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))]),
-                    child: _isFlipping ? _buildFlip() : _spread(page),
+                    child: _isFlipping ? _buildFlip() : _spread(page, _pageIndex),
                   ),
                 ),
               ),
