@@ -30,6 +30,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   final _soundSettings = SoundSettingsService();
   String _ambientSound = 'off'; // off, birds, rain, wind
   final _player = AudioPlayer();
+  final _flipPlayer = AudioPlayer();
   bool _isPlaying = false;
   bool _autoAdvance = true;
   String? _currentPath;
@@ -47,7 +48,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     _pageIndex = widget.initialPage.clamp(0, widget.story.pages.length - 1);
-    _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
     _flip.addStatusListener((s) {
       if (s == AnimationStatus.completed && mounted) {
         setState(() {
@@ -109,6 +110,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   void dispose() {
     _flip.dispose();
     _player.dispose();
+    _flipPlayer.dispose();
     _ambient.dispose();
     _music.playLoop('music/menu.wav');
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
@@ -167,6 +169,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
       _toPage = _pageIndex + 1;
       _direction = 1;
       setState(() => _isFlipping = true);
+      _flipPlayer.play(AssetSource('sounds/page_turn.wav'), volume: 0.6);
       _flip.forward(from: 0);
     }
   }
@@ -178,6 +181,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
       _toPage = _pageIndex - 1;
       _direction = -1;
       setState(() => _isFlipping = true);
+      _flipPlayer.play(AssetSource('sounds/page_turn.wav'), volume: 0.6);
       _flip.forward(from: 0);
     }
   }
@@ -202,7 +206,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
                     child: HighlightedText(
                       text: page.text,
                       targetLetter: widget.story.highlightLetter,
-                      style: const TextStyle(fontFamily: 'BodoniModa', fontWeight: FontWeight.w800, fontSize: 20, height: 1.45, color: AppColors.marronTexto),
+                      style: const TextStyle(fontFamily: 'CormorantGaramond', fontWeight: FontWeight.w500, fontSize: 21, height: 1.5, color: AppColors.marronTexto),
                     ),
                   ),
                 ),
@@ -233,20 +237,29 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
     return AnimatedBuilder(
       animation: _flip,
       builder: (context, _) {
-        final t = Curves.easeInOut.transform(_flip.value);
+        final t = Curves.easeInOutCubic.transform(_flip.value);
         final StoryPage page;
-        final double angle;
+        final double angleY;
+        final int displayIndex;
         if (t < 0.5) {
           page = widget.story.pages[_fromPage];
-          angle = _direction * (t * 2) * (math.pi / 2);
+          displayIndex = _fromPage;
+          angleY = _direction * (t * 2) * (math.pi / 2);
         } else {
           page = widget.story.pages[_toPage];
-          angle = _direction * (1 - (t - 0.5) * 2) * (math.pi / 2) * -1;
+          displayIndex = _toPage;
+          angleY = _direction * (1 - (t - 0.5) * 2) * (math.pi / 2) * -1;
         }
+        // Movimiento orgánico de papel: leve balanceo y flexión vertical
+        final bend = math.sin(math.pi * t);
+        final angleZ = _direction * 0.02 * bend;
+        final scaleY = 1 - 0.025 * bend;
         final matrix = Matrix4.identity()
-          ..setEntry(3, 2, 0.0012)
-          ..rotateY(angle);
-        final shadowOpacity = 0.20 * math.sin(math.pi * t);
+          ..setEntry(3, 2, 0.0015)
+          ..rotateY(angleY)
+          ..rotateZ(angleZ)
+          ..scale(1.0, scaleY, 1.0);
+        final shadowOpacity = 0.22 * bend;
         return Stack(fit: StackFit.expand, children: [
           Transform(
             alignment: Alignment.center,
@@ -255,9 +268,9 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
               decoration: BoxDecoration(
                 color: AppColors.papel,
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(shadowOpacity), blurRadius: 16, offset: const Offset(0, 4))],
+                boxShadow: [BoxShadow(color: Colors.black.withOpacity(shadowOpacity), blurRadius: 18, offset: const Offset(0, 5))],
               ),
-              child: _spread(page, page == widget.story.pages[_toPage] ? _toPage : _fromPage),
+              child: _spread(page, displayIndex),
             ),
           ),
         ]);
