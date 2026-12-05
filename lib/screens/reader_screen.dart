@@ -193,7 +193,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
             ),
           ),
           child: Container(
-            color: AppColors.papel.withOpacity(0.45),
+            color: AppColors.papel.withOpacity(0.22),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
