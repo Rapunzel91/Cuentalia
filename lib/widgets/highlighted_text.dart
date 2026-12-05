@@ -38,7 +38,7 @@ class HighlightedText extends StatelessWidget {
           spans.add(TextSpan(
             text: v,
             style: style.copyWith(
-              color: const Color(0xFFE67E22), // naranja, sin fondo
+              color: const Color(0xFFB84E0F), // naranja oscuro opaco, sin fondo
               fontWeight: FontWeight.bold,
             ),
           ));
