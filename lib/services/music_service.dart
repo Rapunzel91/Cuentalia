@@ -77,7 +77,7 @@ class MusicService {
   }
   String musicForStory(String storyId) {
     switch (storyId) {
-      case 'ardilla-semilla-magica': return 'music/ardilla.wav';
+      case 'ardilla-semilla-magica': return 'music/forest.wav';
       case 'conejito': return 'music/conejito.wav';
       case 'ana': return 'music/ana.wav';
       case 'osito': return 'music/osito.wav';
