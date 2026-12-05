@@ -92,7 +92,7 @@ flutter:
     - family: CormorantGaramond
       fonts:
         - asset: assets/fonts/CormorantGaramond-Regular.ttf
-          weight: 450
+          weight: 400
     - family: BodoniModa
       fonts:
         - asset: assets/fonts/BodoniModa-Bold.ttf
