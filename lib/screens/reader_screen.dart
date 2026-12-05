@@ -47,7 +47,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     _pageIndex = widget.initialPage.clamp(0, widget.story.pages.length - 1);
-    _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+    _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
     _flip.addStatusListener((s) {
       if (s == AnimationStatus.completed && mounted) {
         setState(() {
@@ -234,32 +234,30 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
       animation: _flip,
       builder: (context, _) {
         final t = Curves.easeInOut.transform(_flip.value);
-        final w = MediaQuery.of(context).size.width;
-        final outOffset = _direction * (-t * w);
-        final inOffset = _direction * ((1 - t) * w);
-        final shadowOpacity = 0.22 * math.sin(math.pi * t);
+        final StoryPage page;
+        final double angle;
+        if (t < 0.5) {
+          page = widget.story.pages[_fromPage];
+          angle = _direction * (t * 2) * (math.pi / 2);
+        } else {
+          page = widget.story.pages[_toPage];
+          angle = _direction * (1 - (t - 0.5) * 2) * (math.pi / 2) * -1;
+        }
+        final matrix = Matrix4.identity()
+          ..setEntry(3, 2, 0.0012)
+          ..rotateY(angle);
+        final shadowOpacity = 0.20 * math.sin(math.pi * t);
         return Stack(fit: StackFit.expand, children: [
-          // Página entrante: entra desde el lado
-          Transform.translate(
-            offset: Offset(inOffset, 0),
+          Transform(
+            alignment: Alignment.center,
+            transform: matrix,
             child: Container(
-              decoration: BoxDecoration(color: AppColors.papel, borderRadius: BorderRadius.circular(20)),
-              child: _spread(widget.story.pages[_toPage], _toPage),
-            ),
-          ),
-          // Página saliente: se desliza y gira levemente, como hoja pasando de lado
-          Transform.translate(
-            offset: Offset(outOffset, 0),
-            child: Transform.rotate(
-              angle: _direction * -0.05 * t,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.papel,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(shadowOpacity), blurRadius: 18, offset: const Offset(-6, 0))],
-                ),
-                child: _spread(widget.story.pages[_fromPage], _fromPage),
+              decoration: BoxDecoration(
+                color: AppColors.papel,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [BoxShadow(color: Colors.black.withOpacity(shadowOpacity), blurRadius: 16, offset: const Offset(0, 4))],
               ),
+              child: _spread(page, page == widget.story.pages[_toPage] ? _toPage : _fromPage),
             ),
           ),
         ]);
