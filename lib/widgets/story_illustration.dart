@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/story.dart';
 import '../theme/app_theme.dart';
 
-// Ilustración a página completa: ocupa toda la hoja derecha del libro
-// (BoxFit.cover, sin márgenes), como en un libro impreso.
+// Ilustración completa y grande: ocupa todo el alto de la hoja derecha,
+// sin recortar. El fondo lateral usa el color papel para que no se vea
+// un recuadro pequeño.
 class StoryIllustration extends StatelessWidget {
   final Story story;
   final StoryPage page;
@@ -24,16 +25,23 @@ class StoryIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (page.assetImagePath != null) {
-      return Image.asset(
-        page.assetImagePath!,
-        height: height,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        errorBuilder: (context, error, stack) => Center(child: Text('🌳', style: const TextStyle(fontSize: 72))),
+      return Container(
+        color: AppColors.papel,
+        child: Image.asset(
+          page.assetImagePath!,
+          fit: BoxFit.contain,
+          width: double.infinity,
+          height: double.infinity,
+          alignment: Alignment.center,
+          errorBuilder: (context, error, stack) => const Center(child: Text('🌳', style: TextStyle(fontSize: 72))),
+        ),
       );
     }
     if (page.customImagePath != null && File(page.customImagePath!).existsSync()) {
-      return Image.file(File(page.customImagePath!), height: height, fit: BoxFit.cover, width: double.infinity);
+      return Container(
+        color: AppColors.papel,
+        child: Image.file(File(page.customImagePath!), fit: BoxFit.contain, width: double.infinity, height: double.infinity, alignment: Alignment.center),
+      );
     }
     return Container(
       height: height,
