@@ -43,7 +43,7 @@ class BrushButton extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-                if (icon != null) ...[Icon(icon, color: Colors.white, size: 20), const SizedBox(width: 8)],
+                if (icon != null) ...[Icon(icon, color: Colors.black, size: 20), const SizedBox(width: 8)],
                 Flexible(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.bold, shadows: [Shadow(color: Colors.white38, blurRadius: 2, offset: Offset(0, 1))]))),
               ]),
             ),
