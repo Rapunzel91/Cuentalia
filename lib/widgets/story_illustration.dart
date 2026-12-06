@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../models/story.dart';
 import '../theme/app_theme.dart';
+import 'video_illustration.dart';
 
 // Ilustración que ocupa toda la hoja sin recortarse ni bordes borrosos:
 // las imágenes están en formato horizontal (1.5:1) igual que la hoja del libro,
@@ -25,6 +26,11 @@ class StoryIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (page.assetImagePath != null) {
+      // Prueba: página 1 de la ardilla usa el video que mandó Sofia en loop,
+      // con la imagen estática como respaldo si el video no carga.
+      if (story.id == 'ardilla-semilla-magica' && page.assetImagePath!.endsWith('page1.jpg')) {
+        return VideoIllustration(videoAsset: 'assets/animations/ardilla_page1.mp4', fallbackAsset: page.assetImagePath!, height: height);
+      }
       return Image.asset(
         page.assetImagePath!,
         fit: BoxFit.cover,
