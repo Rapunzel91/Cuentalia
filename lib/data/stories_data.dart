@@ -7,7 +7,7 @@ List<Story> get initialStories => [
   Story(
     id: 'ardilla-semilla-magica',
     title: 'La pequeña ardilla y la semilla mágica',
-    description: 'Ana la ardilla y Tomás el conejito aprenden que las cosas buenas necesitan paciencia, cuidados y cariño para crecer. Letra A en naranja.',
+    description: 'Ana la ardilla y Tomás el conejito aprenden que las cosas buenas necesitan paciencia, cuidados y cariño para crecer.',
     category: 'Valores',
     ageMin: 3, ageMax: 7, durationMinutes: 8,
     colorSeed: ColorSeed.conejo,
@@ -47,7 +47,7 @@ List<Story> get initialStories => [
   Story(
     id: 'ana',
     title: 'Ana y el jardín de las mariposas',
-    description: 'Ana pasea por un jardín lleno de mariposas y flores. Letra A.',
+    description: 'Ana pasea por un jardín lleno de mariposas y flores.',
     category: 'Aprendizaje',
     ageMin: 3, ageMax: 5, durationMinutes: 5,
     colorSeed: ColorSeed.mariposas,
