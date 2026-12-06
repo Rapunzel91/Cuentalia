@@ -6,7 +6,7 @@ import '../services/library_service.dart';
 import '../services/music_service.dart';
 import '../theme/app_theme.dart';
 import 'learning_screen.dart';
-import 'parental_gate_screen.dart';
+import 'recording_screen.dart';
 import 'settings_screen.dart';
 import 'story_options_screen.dart';
 import '../widgets/brush_button.dart';
@@ -21,7 +21,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   final _music = MusicService();
   final _sound = SoundSettingsService();
   final _library = LibraryService();
-  List<Story> _custom = [];
   Set<String> _favorites = {};
   bool _soundEnabled = true;
 
@@ -38,9 +37,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   }
 
   Future<void> _load() async {
-    final custom = await CustomStoriesService().loadCustomStories();
     final favs = await _library.getFavorites();
-    if (mounted) setState(() { _custom = custom; _favorites = favs; });
+    if (mounted) setState(() { _favorites = favs; });
   }
 
   @override
@@ -48,7 +46,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final stories = [...initialStories, ..._custom];
+    final stories = initialStories;
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.crema, AppColors.amarilloMantequilla, AppColors.rosa])),
@@ -87,7 +85,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
               Expanded(child: Center(child: BrushButton(label: 'Aprendizaje', color: BrushColors.at(2), icon: Icons.school, onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LearningScreen()))))),
             ]),
             const SizedBox(height: 10),
-            Center(child: BrushButton(label: 'Área de adultos', color: BrushColors.at(3), icon: Icons.lock_outline, onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ParentalGateScreen())))),
+            Center(child: BrushButton(label: 'Grabar voces', color: BrushColors.at(3), icon: Icons.mic, onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RecordingScreen())))),
           ])),
         ])),
       ),
