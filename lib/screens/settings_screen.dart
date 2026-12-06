@@ -59,9 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ]),
         )),
         const SizedBox(height: 16),
-        const Text('Cada cuento tiene su propia melodía suave de unos 30 segundos que se repite en loop, distinta en cada cuento.', style: TextStyle(color: AppColors.marronSuave)),
-        const SizedBox(height: 12),
-        const Text('La música es suave, clásica y pensada para no distraer la lectura ni competir con la voz familiar.', style: TextStyle(color: AppColors.marronSuave)),
+        const Text('La música suave y repetitiva está pensada para no distraer la lectura ni competir con el narrador.', style: TextStyle(color: AppColors.marronSuave)),
       ]),
     );
   }
