@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/stories_data.dart';
 import '../models/narrator.dart';
 import '../models/story.dart';
+import '../services/music_service.dart';
 import '../services/narration_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brush_button.dart';
@@ -20,6 +21,7 @@ class RecordingScreen extends StatefulWidget {
 class _RecordingScreenState extends State<RecordingScreen> {
   final _service = NarrationService();
   final _player = AudioPlayer();
+  final _music = MusicService();
   late Story _story;
   int _pageIndex = 0;
   List<Story> _stories = [];
@@ -36,6 +38,9 @@ class _RecordingScreenState extends State<RecordingScreen> {
   @override
   void initState() {
     super.initState();
+    // Detener la música del menú al entrar a grabar, para que al
+    // escuchar la grabación no suene la música encima.
+    _music.stop();
     _story = widget.initialStory ?? initialStories.first;
     // Lista sin duplicados por id: initialStories crea instancias nuevas
     // en cada acceso, así que el dropdown debe usar el id (String) como
@@ -57,6 +62,10 @@ class _RecordingScreenState extends State<RecordingScreen> {
     _timer?.cancel();
     _player.dispose();
     _service.disposeRecorder();
+    // Al salir de grabar, volver a la música del menú si está activada.
+    SoundSettingsService().isSoundEnabled().then((enabled) {
+      if (enabled) _music.playLoop('music/menu.wav');
+    });
     super.dispose();
   }
 
@@ -144,6 +153,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
         children: [
           const Text('Un adulto graba su voz real, página por página. Sin clonación de voz. Las grabaciones se guardan privadas en este dispositivo. Máximo 3 voces por cuento.',
               style: TextStyle(color: AppColors.marronSuave)),
+          const SizedBox(height: 12),
+          const Center(child: Text('🎤 Habla fuerte y claro', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.marronTexto))),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             value: _story.id,
