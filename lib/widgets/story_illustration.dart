@@ -29,7 +29,7 @@ class StoryIllustration extends StatelessWidget {
       // Prueba: página 1 de la ardilla usa el video que mandó Sofia en loop,
       // con la imagen estática como respaldo si el video no carga.
       if (story.id == 'ardilla-semilla-magica' && page.assetImagePath!.endsWith('page1.jpg')) {
-        return VideoIllustration(videoAsset: 'assets/animations/ardilla_page1.mp4', fallbackAsset: page.assetImagePath!, height: height);
+        return VideoIllustration(key: ValueKey(page.assetImagePath), videoAsset: 'assets/animations/ardilla_page1.mp4', fallbackAsset: page.assetImagePath!, height: height);
       }
       return Image.asset(
         page.assetImagePath!,
