@@ -206,7 +206,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
                     child: HighlightedText(
                       text: page.text,
                       targetLetter: widget.story.highlightLetter,
-                      style: const TextStyle(fontFamily: 'CormorantGaramond', fontWeight: FontWeight.w500, fontSize: 21, height: 1.5, color: AppColors.marronTexto),
+                      style: const TextStyle(fontFamily: 'Baloo2', fontWeight: FontWeight.w700, fontSize: 22, height: 1.5, color: AppColors.marronTexto),
                     ),
                   ),
                 ),
