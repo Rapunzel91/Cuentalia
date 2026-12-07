@@ -7,6 +7,7 @@ import '../services/ambient_sound_service.dart';
 import '../services/library_service.dart';
 import '../services/music_service.dart';
 import '../services/narration_service.dart';
+import '../services/video_cache.dart';
 import '../theme/app_theme.dart';
 import '../widgets/highlighted_text.dart';
 import '../widgets/story_illustration.dart';
@@ -47,6 +48,15 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
+    // Precargar los videos de la ardilla al abrir el lector también,
+    // por si se entró directo sin pasar por opciones.
+    if (widget.story.id == 'ardilla-semilla-magica') {
+      VideoCache.preloadAll([
+        'assets/animations/ardilla_page1.mp4',
+        'assets/animations/ardilla_page2.mp4',
+        'assets/animations/ardilla_page3.mp4',
+      ]);
+    }
     _pageIndex = widget.initialPage.clamp(0, widget.story.pages.length - 1);
     _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
     _flip.addStatusListener((s) {
