@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/story.dart';
 import '../services/narration_service.dart';
+import '../services/video_cache.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brush_button.dart';
 import 'reader_screen.dart';
@@ -19,7 +20,20 @@ class _StoryOptionsScreenState extends State<StoryOptionsScreen> {
   List<dynamic> _narrators = [];
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() { super.initState(); _load(); _preloadVideos(); }
+
+  // Precargar los videos mientras Sofia elige cómo leer, para que al
+  // abrir el cuento ya estén listos y no se vea la imagen estática
+  // ni un instante al cambiar de hoja.
+  void _preloadVideos() {
+    if (widget.story.id == 'ardilla-semilla-magica') {
+      VideoCache.preloadAll([
+        'assets/animations/ardilla_page1.mp4',
+        'assets/animations/ardilla_page2.mp4',
+        'assets/animations/ardilla_page3.mp4',
+      ]);
+    }
+  }
 
   Future<void> _load() async {
     final list = await _service.getStoryNarrators(widget.story.id);
