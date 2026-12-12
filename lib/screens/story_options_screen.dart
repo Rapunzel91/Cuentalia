@@ -32,6 +32,7 @@ class _StoryOptionsScreenState extends State<StoryOptionsScreen> {
         'assets/animations/ardilla_page2.mp4',
         'assets/animations/ardilla_page3.mp4',
         'assets/animations/ardilla_page4.mp4',
+        'assets/animations/ardilla_page5.mp4',
       ]);
     }
   }
