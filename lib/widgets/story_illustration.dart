@@ -41,6 +41,9 @@ class StoryIllustration extends StatelessWidget {
       if (story.id == 'ardilla-semilla-magica' && page.assetImagePath!.endsWith('page4.jpg')) {
         return VideoIllustration(key: ValueKey(page.assetImagePath), videoAsset: 'assets/animations/ardilla_page4.mp4', fallbackAsset: page.assetImagePath!, height: height);
       }
+      if (story.id == 'ardilla-semilla-magica' && page.assetImagePath!.endsWith('page5.jpg')) {
+        return VideoIllustration(key: ValueKey(page.assetImagePath), videoAsset: 'assets/animations/ardilla_page5.mp4', fallbackAsset: page.assetImagePath!, height: height);
+      }
       return Image.asset(
         page.assetImagePath!,
         fit: BoxFit.cover,
