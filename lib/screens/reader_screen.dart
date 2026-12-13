@@ -57,6 +57,7 @@ class _ReaderScreenState extends State<ReaderScreen> with SingleTickerProviderSt
         'assets/animations/ardilla_page3.mp4',
         'assets/animations/ardilla_page4.mp4',
         'assets/animations/ardilla_page5.mp4',
+        'assets/animations/ardilla_page6.mp4',
       ]);
     }
     _pageIndex = widget.initialPage.clamp(0, widget.story.pages.length - 1);
